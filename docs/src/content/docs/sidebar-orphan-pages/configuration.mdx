@@ -1,0 +1,310 @@
+---
+title: Configuration
+description: All available configuration options for the Starlight Sidebar Orphan Pages plugin
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Customize the plugin behavior to match your documentation workflow.
+
+## Quick Reference
+
+```ts
+starlightSidebarOrphanPages({
+  failOnOrphans: true,   // Fail build on orphan pages
+  exclude: [],           // Glob patterns to exclude
+  logLevel: 'info',      // Output verbosity
+})
+```
+
+## Options Reference
+
+### `failOnOrphans`
+
+| Property | Value |
+|----------|-------|
+| **Type** | `boolean` |
+| **Default** | `true` |
+| **Required** | No |
+
+Controls whether the build fails when orphan pages are detected.
+
+<Tabs>
+  <TabItem label="Fail build (default)">
+    ```js
+    starlightSidebarOrphanPages({
+      failOnOrphans: true,
+    })
+    ```
+
+    <Aside type="tip">
+      **Recommended for CI/CD.** Prevents deploying documentation with unreachable pages.
+    </Aside>
+  </TabItem>
+  <TabItem label="Warn only">
+    ```js
+    starlightSidebarOrphanPages({
+      failOnOrphans: false,
+    })
+    ```
+
+    <Aside type="note">
+      Good for development when you have work-in-progress pages.
+    </Aside>
+  </TabItem>
+  <TabItem label="Dynamic (CI-aware)">
+    ```js
+    starlightSidebarOrphanPages({
+      // Fail in CI, warn locally
+      failOnOrphans: process.env.CI === 'true',
+    })
+    ```
+
+    <Aside type="tip">
+      **Best of both worlds.** Strict in CI, lenient during development.
+    </Aside>
+  </TabItem>
+</Tabs>
+
+### `exclude`
+
+| Property | Value |
+|----------|-------|
+| **Type** | `string[]` |
+| **Default** | `[]` |
+| **Required** | No |
+
+Glob patterns to exclude from orphan validation. Patterns are matched against file paths relative to `src/content/docs`.
+
+```js
+starlightSidebarOrphanPages({
+  exclude: [
+    'drafts/**',      // All files in drafts/
+    '_*',             // Files starting with underscore
+    'wip/**/*.mdx',   // MDX files in wip/
+    '*.draft.mdx',    // Files ending in .draft.mdx
+  ],
+})
+```
+
+#### Supported Glob Patterns
+
+| Pattern | Matches | Example |
+|---------|---------|---------|
+| `*` | Any characters except `/` | `*.draft.mdx` matches `feature.draft.mdx` |
+| `**` | Any characters including `/` | `drafts/**` matches `drafts/deep/file.mdx` |
+| `?` | Single character | `page?.mdx` matches `page1.mdx` |
+| `[abc]` | Character set | `[_-]*` matches `_hidden.mdx` |
+
+#### Common Exclusion Patterns
+
+<Tabs>
+  <TabItem label="Draft workflow">
+    ```js
+    exclude: [
+      'drafts/**',      // Dedicated drafts folder
+      '_*',             // Underscore prefix convention
+      '*.draft.mdx',    // Draft file extension
+    ]
+    ```
+  </TabItem>
+  <TabItem label="Internal docs">
+    ```js
+    exclude: [
+      'internal/**',    // Internal documentation
+      'admin/**',       // Admin-only pages
+      '*.private.mdx',  // Private file marker
+    ]
+    ```
+  </TabItem>
+  <TabItem label="Generated content">
+    ```js
+    exclude: [
+      'generated/**',   // Auto-generated docs
+      'api-docs/**',    // Generated API docs
+    ]
+    ```
+  </TabItem>
+</Tabs>
+
+### `logLevel`
+
+| Property | Value |
+|----------|-------|
+| **Type** | `'info' \| 'warn' \| 'error'` |
+| **Default** | `'info'` |
+| **Required** | No |
+
+Controls the verbosity of plugin output.
+
+| Level | Shows | Use case |
+|-------|-------|----------|
+| `info` | Success messages, stats, errors | Development, debugging |
+| `warn` | Warnings and errors only | General use |
+| `error` | Errors only | CI/CD, quiet output |
+
+<Tabs>
+  <TabItem label="Verbose (info)">
+    ```js
+    starlightSidebarOrphanPages({
+      logLevel: 'info',
+    })
+    ```
+
+    Output:
+    ```
+    [starlight-sidebar-orphan-pages] Scanning for orphan pages...
+    [starlight-sidebar-orphan-pages] Found 10 content pages
+    [starlight-sidebar-orphan-pages] All 10 content pages are in navigation. No orphans found.
+    ```
+  </TabItem>
+  <TabItem label="Quiet (error)">
+    ```js
+    starlightSidebarOrphanPages({
+      logLevel: 'error',
+    })
+    ```
+
+    Output on success: *(nothing)*
+
+    Output on failure:
+    ```
+    [starlight-sidebar-orphan-pages] Found 1 orphan page(s) not in navigation:
+      - orphan.mdx (slug: 'orphan')
+    ```
+  </TabItem>
+</Tabs>
+
+## Configuration Examples
+
+### Minimal Setup
+
+Zero configuration - uses sensible defaults:
+
+```js
+import starlight from '@astrojs/starlight';
+import starlightSidebarOrphanPages from '@albertocavalcante/starlight-sidebar-orphan-pages';
+
+export default defineConfig({
+  integrations: [
+    starlight({
+      plugins: [starlightSidebarOrphanPages()],
+      sidebar: [/* ... */],
+    }),
+  ],
+});
+```
+
+### Production Setup
+
+Recommended configuration for production documentation:
+
+```js
+starlightSidebarOrphanPages({
+  failOnOrphans: true,
+  exclude: ['drafts/**', '_*'],
+  logLevel: 'warn',
+})
+```
+
+### CI-Aware Setup
+
+Different behavior for local development vs CI:
+
+```js
+starlightSidebarOrphanPages({
+  // Fail in CI, warn locally
+  failOnOrphans: process.env.CI === 'true',
+
+  // Exclude work-in-progress content
+  exclude: ['drafts/**', 'wip/**', '_*'],
+
+  // Quiet in CI, verbose locally
+  logLevel: process.env.CI ? 'error' : 'info',
+})
+```
+
+### Full Configuration
+
+All options with their types:
+
+```ts
+import starlightSidebarOrphanPages, {
+  type Options
+} from '@albertocavalcante/starlight-sidebar-orphan-pages';
+
+const options: Options = {
+  failOnOrphans: true,
+  exclude: [
+    'drafts/**',
+    'wip/**',
+    '_*',
+    '*.draft.mdx',
+  ],
+  logLevel: 'info',
+};
+
+export default defineConfig({
+  integrations: [
+    starlight({
+      plugins: [starlightSidebarOrphanPages(options)],
+      sidebar: [/* ... */],
+    }),
+  ],
+});
+```
+
+## Automatic Exclusions
+
+These pages are **always excluded** and never considered orphans:
+
+| Page | Reason |
+|------|--------|
+| `index.mdx` at root | Homepage, implicitly linked |
+| `404.mdx` | Error page, not navigational |
+| `404.md` | Error page, not navigational |
+
+You don't need to add these to your `exclude` patterns.
+
+## TypeScript Support
+
+The plugin exports TypeScript types for full IDE support:
+
+```ts
+import starlightSidebarOrphanPages, {
+  type Options
+} from '@albertocavalcante/starlight-sidebar-orphan-pages';
+
+// Full type checking and autocomplete
+const config: Options = {
+  failOnOrphans: true,
+  exclude: ['drafts/**'],
+  logLevel: 'info',
+};
+```
+
+## Environment Variables
+
+Common environment variable patterns:
+
+```js
+starlightSidebarOrphanPages({
+  // Use CI variable (GitHub Actions, GitLab CI, etc.)
+  failOnOrphans: process.env.CI === 'true',
+
+  // Or use NODE_ENV
+  failOnOrphans: process.env.NODE_ENV === 'production',
+
+  // Custom environment variable
+  failOnOrphans: process.env.STRICT_DOCS === 'true',
+})
+```
+
+<Aside type="caution" title="Environment variable types">
+  Environment variables are always strings. Use `=== 'true'` for boolean checks, not just `process.env.CI`.
+</Aside>
+
+## Next Steps
+
+- **[See examples](/starlight-plugins/sidebar-orphan-pages/examples/)** - Real-world configuration patterns
+- **[Getting started](/starlight-plugins/sidebar-orphan-pages/getting-started/)** - Installation guide

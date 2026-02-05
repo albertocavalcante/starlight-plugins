@@ -1,0 +1,476 @@
+---
+title: Examples
+description: Real-world examples and patterns for the Starlight Sidebar Orphan Pages plugin
+---
+
+import { Aside, Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+
+Explore practical examples for different documentation setups and workflows.
+
+## Basic Usage
+
+The simplest configuration with all defaults:
+
+```js
+import starlight from '@astrojs/starlight';
+import starlightSidebarOrphanPages from '@albertocavalcante/starlight-sidebar-orphan-pages';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  integrations: [
+    starlight({
+      title: 'My Documentation',
+      plugins: [starlightSidebarOrphanPages()],
+      sidebar: [
+        { slug: 'getting-started', label: 'Getting Started' },
+        { label: 'Guides', autogenerate: { directory: 'guides' } },
+        { label: 'API', autogenerate: { directory: 'api' } },
+      ],
+    }),
+  ],
+});
+```
+
+## Draft Content Workflow
+
+A common pattern is to exclude work-in-progress content during development:
+
+### Directory Structure
+
+```
+src/content/docs/
+├── guides/
+│   ├── intro.mdx           ✓ In sidebar
+│   └── advanced.mdx        ✓ In sidebar
+├── drafts/
+│   ├── new-feature.mdx     ✗ Excluded
+│   └── upcoming.mdx        ✗ Excluded
+├── _wip-page.mdx           ✗ Excluded (underscore prefix)
+└── feature.draft.mdx       ✗ Excluded (.draft extension)
+```
+
+### Configuration
+
+```js
+starlightSidebarOrphanPages({
+  exclude: [
+    'drafts/**',      // All files in drafts/ directory
+    '_*',             // Files starting with underscore
+    '*.draft.mdx',    // Files with .draft.mdx extension
+  ],
+})
+```
+
+<Aside type="tip" title="Draft conventions">
+  Pick one convention and stick with it. The underscore prefix (`_file.mdx`) is common in many frameworks and easy to spot in file listings.
+</Aside>
+
+## CI/CD Integration
+
+### GitHub Actions
+
+Complete workflow for building and deploying documentation with orphan page validation:
+
+```yaml
+# .github/workflows/docs.yml
+name: Build and Deploy Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build documentation
+        run: bun run build
+        env:
+          CI: 'true'
+
+      - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+With this CI-aware configuration:
+
+```js
+starlightSidebarOrphanPages({
+  failOnOrphans: process.env.CI === 'true',
+  logLevel: process.env.CI ? 'error' : 'info',
+})
+```
+
+### GitLab CI
+
+```yaml
+# .gitlab-ci.yml
+stages:
+  - build
+  - deploy
+
+build-docs:
+  stage: build
+  image: oven/bun:latest
+  script:
+    - bun install
+    - bun run build
+  artifacts:
+    paths:
+      - dist/
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy-docs:
+  stage: deploy
+  image: alpine:latest
+  dependencies:
+    - build-docs
+  script:
+    - echo "Deploy to your hosting provider"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+<Aside type="note">
+  GitLab CI sets `CI=true` by default, so the same CI-aware configuration works.
+</Aside>
+
+### Vercel
+
+For Vercel deployments, orphan pages are caught during the build preview:
+
+```js
+// astro.config.mjs
+starlightSidebarOrphanPages({
+  // Vercel sets CI and VERCEL environment variables
+  failOnOrphans: process.env.VERCEL === '1',
+})
+```
+
+### Netlify
+
+```js
+// astro.config.mjs
+starlightSidebarOrphanPages({
+  // Netlify sets NETLIFY environment variable
+  failOnOrphans: process.env.NETLIFY === 'true',
+})
+```
+
+## Monorepo Setup
+
+When documentation lives in a subdirectory of a larger project:
+
+### Directory Structure
+
+```
+my-monorepo/
+├── packages/
+│   ├── core/
+│   └── utils/
+├── apps/
+│   └── web/
+└── docs/                    ← Starlight docs here
+    ├── astro.config.mjs
+    ├── package.json
+    └── src/content/docs/
+        ├── guides/
+        ├── api/
+        └── index.mdx
+```
+
+### Configuration
+
+```js
+// docs/astro.config.mjs
+import starlight from '@astrojs/starlight';
+import starlightSidebarOrphanPages from '@albertocavalcante/starlight-sidebar-orphan-pages';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  integrations: [
+    starlight({
+      title: 'Monorepo Docs',
+      plugins: [starlightSidebarOrphanPages()],
+      sidebar: [
+        { slug: 'index', label: 'Overview' },
+        { label: 'Core Package', autogenerate: { directory: 'packages/core' } },
+        { label: 'Utils Package', autogenerate: { directory: 'packages/utils' } },
+      ],
+    }),
+  ],
+});
+```
+
+<Aside type="tip">
+  The plugin automatically uses the docs directory relative to your `astro.config.mjs` file.
+</Aside>
+
+## Multi-Language Documentation
+
+For internationalized documentation with Starlight's i18n features:
+
+### Directory Structure
+
+```
+src/content/docs/
+├── en/
+│   ├── guides/
+│   │   └── intro.mdx
+│   └── index.mdx
+├── es/
+│   ├── guides/
+│   │   └── intro.mdx
+│   └── index.mdx
+└── fr/
+    ├── guides/
+    │   └── intro.mdx
+    └── index.mdx
+```
+
+### Configuration
+
+```js
+import starlight from '@astrojs/starlight';
+import starlightSidebarOrphanPages from '@albertocavalcante/starlight-sidebar-orphan-pages';
+
+export default defineConfig({
+  integrations: [
+    starlight({
+      title: 'My i18n Docs',
+      defaultLocale: 'en',
+      locales: {
+        en: { label: 'English' },
+        es: { label: 'Español' },
+        fr: { label: 'Français' },
+      },
+      plugins: [starlightSidebarOrphanPages()],
+      sidebar: [
+        { slug: 'index', label: 'Home' },
+        { label: 'Guides', autogenerate: { directory: 'guides' } },
+      ],
+    }),
+  ],
+});
+```
+
+<Aside type="note">
+  The plugin validates pages across all locales. If a page exists in one language but is missing sidebar coverage, it will be flagged.
+</Aside>
+
+## Mixed Autogenerate and Manual Entries
+
+Combine automatic and manual sidebar entries for fine-grained control:
+
+```js
+sidebar: [
+  // Manual entry with custom label
+  { slug: 'index', label: 'Welcome' },
+
+  // Auto-generate entire directory
+  { label: 'Tutorials', autogenerate: { directory: 'tutorials' } },
+
+  // Manual group with mixed entries
+  {
+    label: 'API Reference',
+    items: [
+      { slug: 'api/overview', label: 'Overview' },
+      { label: 'Core APIs', autogenerate: { directory: 'api/core' } },
+      { slug: 'api/advanced', label: 'Advanced Topics' },
+    ],
+  },
+
+  // External links (not validated - they're external)
+  {
+    label: 'Resources',
+    items: [
+      { link: 'https://github.com/example/repo', label: 'GitHub' },
+      { link: 'https://discord.gg/example', label: 'Discord' },
+    ],
+  },
+]
+```
+
+## Debugging Orphan Pages
+
+When the plugin finds orphan pages, it provides detailed output:
+
+```
+[starlight-sidebar-orphan-pages] Found 3 orphan page(s) not in navigation:
+  - old/deprecated-api.mdx (slug: 'old/deprecated-api')
+  - experiments/beta-feature.mdx (slug: 'experiments/beta-feature')
+  - notes/internal.mdx (slug: 'notes/internal')
+
+To fix: Add these pages to the sidebar configuration in astro.config.mjs/ts
+Either add them explicitly with { slug: "path/to/page" } or use autogenerate for their directory.
+```
+
+### Resolution Options
+
+<Steps>
+
+1. **Add to sidebar explicitly**
+
+   If the page should be visible:
+
+   ```js
+   sidebar: [
+     // Existing items...
+     { slug: 'old/deprecated-api', label: 'Deprecated API (Legacy)' },
+   ]
+   ```
+
+2. **Use autogenerate**
+
+   If all pages in a directory should be included:
+
+   ```js
+   sidebar: [
+     { label: 'Old Docs', autogenerate: { directory: 'old' } },
+   ]
+   ```
+
+3. **Exclude from validation**
+
+   If the page is intentionally not in navigation:
+
+   ```js
+   starlightSidebarOrphanPages({
+     exclude: [
+       'experiments/**',
+       'notes/**',
+     ],
+   })
+   ```
+
+4. **Delete the file**
+
+   If the page is truly orphaned and no longer needed:
+
+   ```bash
+   rm src/content/docs/old/deprecated-api.mdx
+   ```
+
+</Steps>
+
+## Advanced Exclusion Patterns
+
+Complex exclusion rules for large documentation sites:
+
+```js
+starlightSidebarOrphanPages({
+  exclude: [
+    // Development content
+    'drafts/**',
+    'wip/**',
+    '_*',
+    '*.draft.mdx',
+
+    // Generated content (managed by other tools)
+    'generated/**',
+    'api-docs/**',
+
+    // Test fixtures and examples
+    'test/**',
+    '*.test.mdx',
+    'examples/sandbox/**',
+
+    // Archived content (kept for reference)
+    'archive/**',
+    'deprecated/**',
+
+    // Internal documentation
+    'internal/**',
+    'admin/**',
+    '*.internal.mdx',
+
+    // Specific files
+    'changelog.mdx',  // Auto-generated
+    'credits.mdx',    # Hidden acknowledgments
+  ],
+})
+```
+
+## Quiet Mode for CI
+
+Minimize output in CI pipelines for cleaner logs:
+
+```js
+starlightSidebarOrphanPages({
+  failOnOrphans: true,
+  logLevel: 'error',
+})
+```
+
+**Output on success:** *(nothing - completely silent)*
+
+**Output on failure:**
+```
+[starlight-sidebar-orphan-pages] Found 1 orphan page(s) not in navigation:
+  - orphan.mdx (slug: 'orphan')
+```
+
+<Aside type="tip" title="CI best practice">
+  Use `logLevel: 'error'` in CI to keep build logs clean and focused on actual issues.
+</Aside>
+
+## Pre-commit Hook
+
+Catch orphan pages before commits using a pre-commit hook:
+
+```yaml
+# .husky/pre-commit or lefthook.yml
+pre-commit:
+  commands:
+    validate-docs:
+      glob: "docs/src/content/docs/**/*.{md,mdx}"
+      run: cd docs && bun run build
+```
+
+Or with lint-staged:
+
+```json
+{
+  "lint-staged": {
+    "docs/src/content/docs/**/*.{md,mdx}": [
+      "cd docs && bun run build"
+    ]
+  }
+}
+```
+
+## Next Steps
+
+- **[Configuration reference](/starlight-plugins/sidebar-orphan-pages/configuration/)** - All available options
+- **[Getting started](/starlight-plugins/sidebar-orphan-pages/getting-started/)** - Installation guide

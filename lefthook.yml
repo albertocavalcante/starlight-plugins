@@ -1,0 +1,17 @@
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "*.{js,ts,mjs,cjs,json,md,mdx,astro}"
+      run: bunx biome format --write {staged_files} && git add {staged_files}
+      stage_fixed: true
+    lint:
+      glob: "*.{js,ts,mjs,cjs}"
+      run: bunx biome lint {staged_files}
+    typecheck:
+      run: bun run typecheck
+
+pre-push:
+  commands:
+    test:
+      run: bun run test

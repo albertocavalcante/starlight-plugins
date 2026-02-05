@@ -1,0 +1,81 @@
+---
+title: Starlight Plugins
+description: A collection of plugins for Astro Starlight documentation sites
+template: splash
+hero:
+  tagline: Enhance your Starlight documentation site with powerful plugins for validation, AI integration, and more.
+  image:
+    file: ../../assets/hero.svg
+  actions:
+    - text: Get Started
+      link: /starlight-plugins/sidebar-orphan-pages/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: View on GitHub
+      link: https://github.com/albertocavalcante/starlight-plugins
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Available Plugins
+
+<CardGrid stagger>
+  <Card title="Sidebar Orphan Pages" icon="warning">
+    Validate all content pages are included in your sidebar navigation. Catch orphan pages before they reach production.
+
+    [Get Started](/starlight-plugins/sidebar-orphan-pages/getting-started/)
+  </Card>
+  <Card title="More Coming Soon" icon="rocket">
+    We're working on more plugins for the Starlight ecosystem. Star the repo to get notified!
+
+    [View Roadmap](https://github.com/albertocavalcante/starlight-plugins)
+  </Card>
+</CardGrid>
+
+## Why These Plugins?
+
+These plugins are built to solve real problems in documentation management:
+
+<CardGrid>
+  <Card title="Battle Tested" icon="approve-check">
+    Used in production documentation sites. Dogfooding - this docs site uses its own plugins!
+  </Card>
+  <Card title="TypeScript First" icon="seti:typescript">
+    Full TypeScript support with exported types for type-safe configuration.
+  </Card>
+  <Card title="Zero Dependencies" icon="list-format">
+    Minimal footprint with no external runtime dependencies beyond Starlight.
+  </Card>
+  <Card title="CI/CD Ready" icon="setting">
+    Built for automation with configurable fail modes, quiet output, and environment variable support.
+  </Card>
+</CardGrid>
+
+## Quick Install
+
+```bash
+bun add @albertocavalcante/starlight-sidebar-orphan-pages
+```
+
+```js
+// astro.config.mjs
+import starlight from '@astrojs/starlight';
+import starlightSidebarOrphanPages from '@albertocavalcante/starlight-sidebar-orphan-pages';
+
+export default defineConfig({
+  integrations: [
+    starlight({
+      plugins: [starlightSidebarOrphanPages()],
+      sidebar: [/* your sidebar */],
+    }),
+  ],
+});
+```
+
+---
+
+<p style="text-align: center; color: var(--sl-color-gray-3); font-size: var(--sl-text-sm);">
+  Built with Starlight and validated by our own plugins.
+</p>

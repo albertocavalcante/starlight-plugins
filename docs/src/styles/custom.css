@@ -1,0 +1,224 @@
+/* Custom styles for Starlight Plugins documentation */
+
+/* ========================================
+   Custom Color Palette
+   ======================================== */
+
+:root {
+	/* Primary accent - indigo/purple theme */
+	--sl-color-accent-low: #3730a3;
+	--sl-color-accent: #6366f1;
+	--sl-color-accent-high: #a5b4fc;
+
+	/* Custom colors for special elements */
+	--custom-success: #22c55e;
+	--custom-warning: #f59e0b;
+	--custom-error: #ef4444;
+	--custom-info: #3b82f6;
+}
+
+:root[data-theme="light"] {
+	--sl-color-accent-low: #c7d2fe;
+	--sl-color-accent: #4f46e5;
+	--sl-color-accent-high: #312e81;
+}
+
+/* ========================================
+   Hero Section Enhancements
+   ======================================== */
+
+.hero {
+	padding-block: 3rem;
+}
+
+.hero .tagline {
+	font-size: var(--sl-text-xl);
+	line-height: 1.5;
+}
+
+.hero img {
+	max-width: 100%;
+	height: auto;
+	filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+/* ========================================
+   Card Enhancements
+   ======================================== */
+
+.card {
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15);
+}
+
+.card .title {
+	font-weight: 600;
+}
+
+.card .icon {
+	color: var(--sl-color-accent);
+}
+
+/* ========================================
+   Code Block Improvements
+   ======================================== */
+
+.expressive-code {
+	border-radius: 0.75rem;
+	overflow: hidden;
+}
+
+.expressive-code .frame {
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.75rem;
+}
+
+:not(pre) > code {
+	background: var(--sl-color-gray-6);
+	padding: 0.15em 0.35em;
+	border-radius: 0.25rem;
+	font-size: 0.9em;
+	border: 1px solid var(--sl-color-gray-5);
+}
+
+/* ========================================
+   Table Improvements
+   ======================================== */
+
+table {
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	border: 1px solid var(--sl-color-gray-5);
+}
+
+th {
+	background: var(--sl-color-gray-6);
+	font-weight: 600;
+	text-align: left;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+td {
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--sl-color-gray-6);
+}
+
+tr:last-child td {
+	border-bottom: none;
+}
+
+tbody tr:hover {
+	background: var(--sl-color-gray-7, rgba(99, 102, 241, 0.05));
+}
+
+/* ========================================
+   Aside (Callout) Enhancements
+   ======================================== */
+
+.starlight-aside {
+	border-radius: 0.75rem;
+	border-left-width: 4px;
+}
+
+.starlight-aside--tip {
+	border-color: var(--custom-success);
+}
+
+.starlight-aside--note {
+	border-color: var(--custom-info);
+}
+
+.starlight-aside--caution {
+	border-color: var(--custom-warning);
+}
+
+.starlight-aside--danger {
+	border-color: var(--custom-error);
+}
+
+/* ========================================
+   Tab Improvements
+   ======================================== */
+
+[role="tablist"] {
+	border-bottom: 2px solid var(--sl-color-gray-6);
+	gap: 0;
+}
+
+[role="tab"] {
+	padding: 0.75rem 1.25rem;
+	font-weight: 500;
+	transition: color 0.2s ease, border-color 0.2s ease;
+	border-bottom: 2px solid transparent;
+	margin-bottom: -2px;
+}
+
+[role="tab"]:hover {
+	color: var(--sl-color-accent);
+}
+
+[role="tab"][aria-selected="true"] {
+	border-bottom-color: var(--sl-color-accent);
+	color: var(--sl-color-accent);
+}
+
+/* ========================================
+   Steps Component
+   ======================================== */
+
+.sl-steps > li::before {
+	background: var(--sl-color-accent);
+	color: white;
+	font-weight: 600;
+}
+
+/* ========================================
+   Button Enhancements
+   ======================================== */
+
+.action.primary {
+	background: linear-gradient(135deg, var(--sl-color-accent) 0%, #8b5cf6 100%);
+	border: none;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action.primary:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+/* ========================================
+   Selection Styling
+   ======================================== */
+
+::selection {
+	background: var(--sl-color-accent);
+	color: white;
+}
+
+/* ========================================
+   Responsive Adjustments
+   ======================================== */
+
+@media (max-width: 768px) {
+	.hero {
+		padding-block: 2rem;
+	}
+
+	.hero .tagline {
+		font-size: var(--sl-text-lg);
+	}
+
+	th,
+	td {
+		padding: 0.5rem 0.75rem;
+		font-size: 0.9em;
+	}
+}

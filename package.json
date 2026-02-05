@@ -1,0 +1,32 @@
+{
+	"name": "starlight-plugins",
+	"private": true,
+	"type": "module",
+	"workspaces": ["packages/*", "docs"],
+	"scripts": {
+		"build": "turbo run build",
+		"typecheck": "turbo run typecheck",
+		"test": "turbo run test",
+		"test:e2e": "turbo run test:e2e",
+		"lint": "biome lint .",
+		"lint:fix": "biome lint --write .",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
+		"check": "biome check .",
+		"check:fix": "biome check --write .",
+		"docs:dev": "turbo run dev --filter=docs",
+		"docs:build": "turbo run build --filter=docs",
+		"clean": "turbo run clean && rm -rf node_modules",
+		"prepare": "lefthook install"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^1.9.4",
+		"lefthook": "^1.10.10",
+		"turbo": "^2.3.3",
+		"typescript": "^5.7.2"
+	},
+	"packageManager": "bun@1.1.38",
+	"engines": {
+		"node": ">=18.0.0"
+	}
+}
