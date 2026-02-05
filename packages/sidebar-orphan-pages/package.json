@@ -13,11 +13,11 @@
 	},
 	"files": ["dist"],
 	"scripts": {
-		"build": "tsc",
-		"typecheck": "tsc --noEmit",
-		"test": "vitest run src/",
-		"test:watch": "vitest src/",
-		"test:e2e": "vitest run test/e2e.test.ts",
+		"build": "bunx tsc",
+		"typecheck": "bunx tsc --noEmit",
+		"test": "bunx vitest run src/",
+		"test:watch": "bunx vitest src/",
+		"test:e2e": "bunx vitest run test/e2e.test.ts",
 		"clean": "rm -rf dist"
 	},
 	"keywords": [
