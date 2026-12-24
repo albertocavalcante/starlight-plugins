@@ -31,11 +31,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5 # v2.0.2
+        uses: oven-sh/setup-bun@4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5 # v2.0.1
         with:
           bun-version: latest
+          no-cache: true
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -44,14 +46,16 @@ jobs:
         run: bun run build
 
       - name: Configure npm for GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
+          echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> ~/.npmrc
           echo "@albertocavalcante:registry=https://npm.pkg.github.com" >> ~/.npmrc
 
       - name: Publish packages
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.dry-run }}" = "true" ]; then
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ "${INPUT_DRY_RUN}" = "true" ]; then
               echo "Dry run mode - would publish:"
               for pkg in packages/*/; do
                 if [ -f "$pkg/package.json" ]; then
@@ -59,14 +63,14 @@ jobs:
                 fi
               done
             else
-              if [ "${{ inputs.package }}" = "all" ]; then
+              if [ "${INPUT_PACKAGE}" = "all" ]; then
                 for pkg in packages/*/; do
                   if [ -f "$pkg/package.json" ]; then
                     cd "$pkg" && npm publish --access public && cd ../..
                   fi
                 done
               else
-                cd "packages/${{ inputs.package }}" && npm publish --access public
+                cd "packages/${INPUT_PACKAGE}" && npm publish --access public
               fi
             fi
           else
@@ -79,3 +83,6 @@ jobs:
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry-run }}
+          INPUT_PACKAGE: ${{ inputs.package }}
